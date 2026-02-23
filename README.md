@@ -31,7 +31,7 @@ docker run --rm mlops-task
   "version": "v1",
   "rows_processed": 10000,
   "metric": "signal_rate",
-  "value": 0.499,
+  "value": 0.4990,
   "latency_ms": 127,
   "seed": 42,
   "status": "success"
@@ -47,6 +47,11 @@ Error output format:
   "error_message": "Description of what went wrong"
 }
 ```
+
+Rolling-window handling:
+
+- `rolling_mean` uses `min_periods=window`.
+- For the first `window-1` rows, rolling mean is `NaN`, so `close > rolling_mean` evaluates to false and `signal=0`.
 
 ## Dependencies
 

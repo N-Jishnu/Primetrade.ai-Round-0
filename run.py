@@ -1,4 +1,5 @@
 import argparse
+import io
 import json
 import logging
 import os
@@ -93,6 +94,16 @@ def load_data(csv_path: str) -> pd.DataFrame:
         raise ValueError("Invalid CSV encoding") from exc
     except Exception as exc:
         raise ValueError("Invalid CSV file format") from exc
+
+    if "close" not in df.columns and len(df.columns) == 1:
+        single_col = str(df.columns[0])
+        if "," in single_col:
+            try:
+                with open(csv_path, "r", encoding="utf-8") as f:
+                    normalized_lines = [line.strip().strip('"') for line in f if line.strip()]
+                df = pd.read_csv(io.StringIO("\n".join(normalized_lines)))
+            except Exception as exc:
+                raise ValueError("Invalid CSV file format") from exc
 
     if df.empty:
         raise ValueError("Empty input file")
